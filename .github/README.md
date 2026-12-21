@@ -44,6 +44,9 @@ npx github:helex-solutions/mdbook build --project .
 
 ## Deployment
 
+Server installation, the nginx config and the steps for pushing a change are in
+[`HOWTO.md`](../HOWTO.md).
+
 Every push to `main` runs [`.github/workflows/mdbook.yml`](workflows/mdbook.yml), which
 builds the site and deploys it to GitHub Pages. The workflow pins a released mdbook
 version (e.g. `helex-solutions/mdbook@v1.1.0`).
