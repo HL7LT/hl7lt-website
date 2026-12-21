@@ -144,20 +144,13 @@ for page in / /lt/ /build /fhir/ /packages/package-feed.xml /no-such-page; do
   curl -s -o /dev/null -w "%{http_code} $page\n" "https://hl7.lt$page"
 done
 curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" http://hl7.lt/
+curl -s -o /dev/null -w "%{http_code} %{redirect_url}\n" https://hl7.lt/fhir/base
 ```
 
-Every path returns `200`, except `/no-such-page`, which returns `404`. The last command prints `301 https://hl7.lt/`.
+Every path returns `200`, except `/no-such-page`, which returns `404`. The last two commands print `301 https://hl7.lt/` and `301 https://hl7.lt/fhir/base/`. A redirect to `hl7lt.github.io` means a `proxy_redirect` line is missing from the nginx config.
 
 ## Known issues
 
 Seen on the live site on 2026-12-21:
-
-- **Some redirects leave hl7.lt.** Folder URLs without a trailing slash, such as `/lt`, `/packages` and `/fhir/base`, redirect to `https://hl7lt.github.io/...`. nginx does not rewrite these redirects by default when `proxy_pass` contains a variable. Adding one line to each `location` fixed it in a local nginx 1.24 test over plain HTTP. It is not applied to the live server:
-
-  | Location | Line to add |
-  |---|---|
-  | `/fhir` | `proxy_redirect https://hl7lt.github.io/publication/ /fhir/;` |
-  | `/packages` | `proxy_redirect https://hl7lt.github.io/publication/ /packages/;` |
-  | `/` | `proxy_redirect https://hl7lt.github.io/hl7lt-website/ /;` |
 
 - **`https://www.hl7.lt` shows a certificate error.** The name points to the server, but the certificate and `server_name` cover only `hl7.lt`.
